@@ -1,5 +1,6 @@
 import { PageTransition } from "@/components/PageTransition";
 import { ParallaxImage } from "@/components/ParallaxImage";
+import { VideoBackground } from "@/components/VideoBackground";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
@@ -10,6 +11,9 @@ export default function Home() {
 
   return (
     <PageTransition>
+      {/* Video Background */}
+      <VideoBackground />
+      
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden px-4">
         {/* Background Texture */}
