@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useRef, useEffect } from "react";
 
 import video1 from "@assets/VID_20260120_112540_233_1768937417105.mp4";
 import video2 from "@assets/VID_20260120_112602_947_1768937417107.mp4";
@@ -8,42 +8,72 @@ import video4 from "@assets/VID_20260120_112702_110_1768937417106.mp4";
 const videos = [video1, video2, video3, video4];
 
 export function VideoBackground() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRefs = [
+    useRef<HTMLVideoElement>(null),
+    useRef<HTMLVideoElement>(null),
+    useRef<HTMLVideoElement>(null),
+  ];
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const handleEnded = () => {
-      setCurrentIndex((prev) => (prev + 1) % videos.length);
-    };
-
-    video.addEventListener("ended", handleEnded);
-    return () => video.removeEventListener("ended", handleEnded);
+    videoRefs.forEach((ref) => {
+      if (ref.current) {
+        ref.current.play().catch(() => {});
+      }
+    });
   }, []);
-
-  useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.load();
-      video.play().catch(() => {});
-    }
-  }, [currentIndex]);
 
   return (
     <div className="fixed inset-0 w-full h-full overflow-hidden -z-10">
-      <div className="absolute inset-0 bg-black/70 z-10" />
-      <video
-        ref={videoRef}
-        className="absolute inset-0 w-full h-full object-contain"
-        autoPlay
-        muted
-        playsInline
-        data-testid="video-background"
-      >
-        <source src={videos[currentIndex]} type="video/mp4" />
-      </video>
+      {/* Dark overlay for text readability */}
+      <div className="absolute inset-0 bg-black/60 z-10" />
+      
+      {/* 3-column video grid */}
+      <div className="absolute inset-0 grid grid-cols-3 gap-0">
+        {/* Left Video */}
+        <div className="relative overflow-hidden">
+          <video
+            ref={videoRefs[0]}
+            className="absolute inset-0 w-full h-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            data-testid="video-left"
+          >
+            <source src={videos[0]} type="video/mp4" />
+          </video>
+        </div>
+
+        {/* Center Video */}
+        <div className="relative overflow-hidden">
+          <video
+            ref={videoRefs[1]}
+            className="absolute inset-0 w-full h-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            data-testid="video-center"
+          >
+            <source src={videos[1]} type="video/mp4" />
+          </video>
+        </div>
+
+        {/* Right Video */}
+        <div className="relative overflow-hidden">
+          <video
+            ref={videoRefs[2]}
+            className="absolute inset-0 w-full h-full object-cover"
+            autoPlay
+            muted
+            loop
+            playsInline
+            data-testid="video-right"
+          >
+            <source src={videos[2]} type="video/mp4" />
+          </video>
+        </div>
+      </div>
     </div>
   );
 }
