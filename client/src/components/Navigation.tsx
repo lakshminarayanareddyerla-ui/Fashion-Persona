@@ -20,7 +20,7 @@ export function Navigation() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 mix-blend-difference text-white px-6 py-8 md:px-12">
       <div className="max-w-7xl mx-auto flex justify-between items-center">
-        <Link href="/" className="font-display text-2xl font-bold tracking-tighter uppercase z-50 relative hover:opacity-70 transition-opacity">
+        <Link href="/" className="font-display text-2xl font-bold tracking-tighter uppercase z-50 relative hover:opacity-70 transition-opacity" data-testid="link-home-logo">
           LNR
         </Link>
 
@@ -30,8 +30,9 @@ export function Navigation() {
             <Link 
               key={link.href} 
               href={link.href}
+              data-testid={`nav-link-${link.label.toLowerCase()}`}
               className={cn(
-                "relative text-sm uppercase tracking-widest font-medium hover:text-gray-300 transition-colors",
+                "relative text-sm uppercase tracking-widest font-medium transition-opacity hover:opacity-70",
                 location === link.href ? "text-white" : "text-gray-400"
               )}
             >
@@ -50,6 +51,7 @@ export function Navigation() {
         <button 
           className="md:hidden z-50 relative"
           onClick={() => setIsOpen(!isOpen)}
+          data-testid="button-mobile-menu"
         >
           {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -67,7 +69,8 @@ export function Navigation() {
                 key={link.href} 
                 href={link.href}
                 onClick={() => setIsOpen(false)}
-                className="font-display text-4xl text-white hover:text-gray-400 transition-colors"
+                data-testid={`mobile-nav-link-${link.label.toLowerCase()}`}
+                className="font-display text-4xl text-white transition-opacity hover:opacity-70"
               >
                 {link.label}
               </Link>

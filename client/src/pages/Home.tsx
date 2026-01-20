@@ -56,14 +56,14 @@ export default function Home() {
             >
               <Link 
                 href="/gallery" 
-                className="bg-white text-black px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-gray-200 transition-colors flex items-center gap-2"
+                className="bg-white text-black px-8 py-4 font-mono text-sm uppercase tracking-widest transition-opacity hover:opacity-90 flex items-center gap-2"
                 data-testid="link-gallery"
               >
                 View Collection <ArrowRight size={16} />
               </Link>
               <Link 
                 href="/about"
-                className="border border-white/20 text-white px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-white/5 transition-colors"
+                className="border border-white/20 text-white px-8 py-4 font-mono text-sm uppercase tracking-widest transition-opacity hover:opacity-80"
                 data-testid="link-about"
               >
                 Bio Data
@@ -152,7 +152,7 @@ export default function Home() {
           <div className="text-center mt-12">
             <Link 
               href="/gallery"
-              className="inline-flex items-center gap-2 font-mono text-sm uppercase tracking-widest text-white border-b border-white/30 pb-1 hover:border-white transition-colors"
+              className="inline-flex items-center gap-2 font-mono text-sm uppercase tracking-widest text-white border-b border-white/30 pb-1 transition-opacity hover:opacity-70"
               data-testid="link-view-all"
             >
               View All <ArrowRight size={14} />

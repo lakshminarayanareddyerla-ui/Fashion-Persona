@@ -1,6 +1,6 @@
 import { PageTransition } from "@/components/PageTransition";
 import { useProfile, useGallery } from "@/hooks/use-profile";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -10,14 +10,99 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Trash2, Plus, Save, Image, User, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { Trash2, Plus, Save, Image, User, RefreshCw, Lock, LogOut } from "lucide-react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+
+function LoginForm({ onLogin }: { onLogin: () => void }) {
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+    
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ password }),
+      });
+      
+      if (res.ok) {
+        onLogin();
+      } else {
+        const data = await res.json();
+        setError(data.message || "Login failed");
+      }
+    } catch {
+      setError("Connection error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-black flex items-center justify-center px-4">
+      <Card className="w-full max-w-md bg-zinc-900 border-white/10">
+        <CardHeader className="text-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-white/10 flex items-center justify-center mb-4">
+            <Lock className="w-6 h-6 text-white" />
+          </div>
+          <CardTitle className="text-white text-2xl">Admin Access</CardTitle>
+          <CardDescription>Enter your password to manage content</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <Label htmlFor="password" className="text-gray-300">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-black border-white/20 text-white"
+                placeholder="Enter admin password"
+                data-testid="input-admin-password"
+              />
+            </div>
+            {error && (
+              <p className="text-red-400 text-sm">{error}</p>
+            )}
+            <Button 
+              type="submit" 
+              className="w-full"
+              disabled={loading}
+              data-testid="button-admin-login"
+            >
+              {loading ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Lock className="w-4 h-4 mr-2" />}
+              Login
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
 
 export default function Admin() {
   const { data: profile, isLoading: profileLoading } = useProfile();
   const { data: galleryItems, isLoading: galleryLoading } = useGallery();
   const { toast } = useToast();
+
+  // Check admin status
+  const { data: authStatus, isLoading: authLoading, refetch: refetchAuth } = useQuery({
+    queryKey: ["/api/admin/status"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/status", { credentials: "include" });
+      return res.json();
+    },
+  });
+
+  const isAdmin = authStatus?.isAdmin;
 
   // Profile form state
   const [profileForm, setProfileForm] = useState({
@@ -37,8 +122,8 @@ export default function Admin() {
     caption: "",
   });
 
-  // Update profile form when data loads
-  useState(() => {
+  // Sync form with profile when it loads using useEffect
+  useEffect(() => {
     if (profile) {
       setProfileForm({
         name: profile.name || "",
@@ -50,6 +135,17 @@ export default function Admin() {
         salary: profile.salary || "",
       });
     }
+  }, [profile]);
+
+  // Logout mutation
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/admin/logout");
+    },
+    onSuccess: () => {
+      refetchAuth();
+      toast({ title: "Logged Out", description: "You have been logged out." });
+    },
   });
 
   // Profile update mutation
@@ -62,7 +158,7 @@ export default function Admin() {
       toast({ title: "Profile Updated", description: "Your bio data has been saved." });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to update profile.", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to update profile. Please login again.", variant: "destructive" });
     },
   });
 
@@ -77,7 +173,7 @@ export default function Admin() {
       toast({ title: "Photo Added", description: "New photo has been added to your gallery." });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to add photo.", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to add photo. Please login again.", variant: "destructive" });
     },
   });
 
@@ -91,7 +187,7 @@ export default function Admin() {
       toast({ title: "Photo Deleted", description: "Photo has been removed from your gallery." });
     },
     onError: () => {
-      toast({ title: "Error", description: "Failed to delete photo.", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to delete photo. Please login again.", variant: "destructive" });
     },
   });
 
@@ -109,17 +205,18 @@ export default function Admin() {
     addGalleryMutation.mutate(newImage);
   };
 
-  // Sync form with profile when it loads
-  if (profile && !profileForm.name) {
-    setProfileForm({
-      name: profile.name || "",
-      title: profile.title || "",
-      bio: profile.bio || "",
-      height: profile.height || "",
-      location: profile.location || "",
-      email: profile.email || "",
-      salary: profile.salary || "",
-    });
+  // Show loading state
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <RefreshCw className="w-8 h-8 animate-spin text-white" />
+      </div>
+    );
+  }
+
+  // Show login form if not authenticated
+  if (!isAdmin) {
+    return <LoginForm onLogin={() => refetchAuth()} />;
   }
 
   return (
@@ -134,6 +231,15 @@ export default function Admin() {
             <p className="font-mono text-xs tracking-[0.3em] uppercase text-gray-500 mb-4">Control Panel</p>
             <h1 className="font-display text-4xl md:text-5xl text-white">Admin Dashboard</h1>
             <p className="text-gray-400 mt-4">Manage your profile and gallery easily</p>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="mt-4"
+              onClick={() => logoutMutation.mutate()}
+              data-testid="button-logout"
+            >
+              <LogOut className="w-4 h-4 mr-2" /> Logout
+            </Button>
           </motion.div>
 
           <Tabs defaultValue="gallery" className="w-full">
