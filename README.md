@@ -4,7 +4,7 @@ A luxury-themed personal portfolio and professional profile website built with m
 
 ## Live Demo
 
-[View Live Site](https://your-replit-url.replit.app)
+[View Live Site](https://fashion-persona--lakshminaray170.replit.app/)
 
 ## Features
 
