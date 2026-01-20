@@ -99,6 +99,7 @@ export default function Home() {
                   alt="Portrait in Blue Suit"
                   aspectRatio="aspect-[3/4]"
                   className="w-full max-w-lg mx-auto"
+                  priority
                 />
               </div>
               {/* Decorative Frame */}

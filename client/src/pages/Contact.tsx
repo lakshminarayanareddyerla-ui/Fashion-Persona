@@ -4,9 +4,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { Mail, Phone, MapPin, Instagram, Linkedin, Send } from "lucide-react";
+import { Mail, Phone, MapPin, Instagram, Linkedin, Send, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useProfile } from "@/hooks/use-profile";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name is required"),
@@ -19,15 +21,31 @@ export default function Contact() {
   const { data: profile } = useProfile();
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
+    defaultValues: { name: "", email: "", message: "" },
+  });
+
+  const sendMessage = useMutation({
+    mutationFn: async (data: z.infer<typeof contactSchema>) => {
+      return apiRequest("POST", "/api/messages", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Message Sent",
+        description: "Thank you for reaching out. I'll get back to you soon.",
+      });
+      form.reset();
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to send message. Please try again.",
+        variant: "destructive",
+      });
+    },
   });
 
   const onSubmit = (data: z.infer<typeof contactSchema>) => {
-    console.log(data);
-    toast({
-      title: "Message Sent",
-      description: "Thank you for reaching out. I'll get back to you soon.",
-    });
-    form.reset();
+    sendMessage.mutate(data);
   };
 
   return (
@@ -142,10 +160,15 @@ export default function Contact() {
 
               <button 
                 type="submit"
-                className="w-full bg-white text-black font-mono uppercase tracking-widest text-sm py-4 hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
+                disabled={sendMessage.isPending}
+                className="w-full bg-white text-black font-mono uppercase tracking-widest text-sm py-4 hover:bg-gray-200 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="button-send-message"
               >
-                Send Message <Send size={14} />
+                {sendMessage.isPending ? (
+                  <>Sending... <Loader2 size={14} className="animate-spin" /></>
+                ) : (
+                  <>Send Message <Send size={14} /></>
+                )}
               </button>
             </form>
           </motion.div>

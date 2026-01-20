@@ -10,10 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Trash2, Plus, Save, Image, User, RefreshCw, Lock, LogOut, Upload, GraduationCap, Briefcase, Users } from "lucide-react";
+import { Trash2, Plus, Save, Image, User, RefreshCw, Lock, LogOut, Upload, GraduationCap, Briefcase, Users, Mail, Check, Eye } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import type { GalleryItem } from "@shared/schema";
+import type { GalleryItem, ContactMessage } from "@shared/schema";
 
 function LoginForm({ onLogin }: { onLogin: () => void }) {
   const [password, setPassword] = useState("");
@@ -104,6 +104,17 @@ export default function Admin() {
   });
 
   const isAdmin = authStatus?.isAdmin;
+
+  // Fetch contact messages
+  const { data: messages = [], refetch: refetchMessages } = useQuery<ContactMessage[]>({
+    queryKey: ["/api/messages"],
+    queryFn: async () => {
+      const res = await fetch("/api/messages", { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: isAdmin,
+  });
 
   // Profile form state
   const [profileForm, setProfileForm] = useState({
@@ -350,8 +361,11 @@ export default function Admin() {
             </Button>
           </motion.div>
 
-          <Tabs defaultValue="gallery" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 bg-zinc-900 border border-white/10">
+          <Tabs defaultValue="messages" className="w-full">
+            <TabsList className="grid w-full grid-cols-3 bg-zinc-900 border border-white/10">
+              <TabsTrigger value="messages" className="data-[state=active]:bg-white data-[state=active]:text-black" data-testid="tab-messages">
+                <Mail className="w-4 h-4 mr-2" /> Messages
+              </TabsTrigger>
               <TabsTrigger value="gallery" className="data-[state=active]:bg-white data-[state=active]:text-black" data-testid="tab-gallery">
                 <Image className="w-4 h-4 mr-2" /> Gallery
               </TabsTrigger>
@@ -359,6 +373,91 @@ export default function Admin() {
                 <User className="w-4 h-4 mr-2" /> Profile
               </TabsTrigger>
             </TabsList>
+
+            {/* Messages Tab */}
+            <TabsContent value="messages" className="mt-8">
+              <Card className="bg-zinc-900 border-white/10">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <Mail className="w-5 h-5" /> Contact Messages
+                  </CardTitle>
+                  <CardDescription>
+                    Messages received from visitors via the contact form
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {messages.length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      <Mail className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                      <p>No messages yet</p>
+                      <p className="text-sm">Messages from visitors will appear here</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {messages.map((msg) => (
+                        <div 
+                          key={msg.id} 
+                          className={`p-4 border rounded-lg ${msg.read ? 'border-white/10 bg-zinc-800/30' : 'border-white/20 bg-zinc-800'}`}
+                          data-testid={`message-${msg.id}`}
+                        >
+                          <div className="flex justify-between items-start mb-2">
+                            <div>
+                              <h4 className="text-white font-medium">{msg.name}</h4>
+                              <a href={`mailto:${msg.email}`} className="text-sm text-blue-400 hover:underline">{msg.email}</a>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {!msg.read && (
+                                <span className="px-2 py-1 bg-blue-500/20 text-blue-400 text-xs rounded">New</span>
+                              )}
+                              <span className="text-xs text-gray-500">
+                                {new Date(msg.createdAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                          </div>
+                          <p className="text-gray-300 text-sm whitespace-pre-wrap">{msg.message}</p>
+                          <div className="flex gap-2 mt-3">
+                            {!msg.read && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={async () => {
+                                  try {
+                                    await apiRequest('PATCH', `/api/messages/${msg.id}/read`);
+                                    queryClient.invalidateQueries({ queryKey: ['/api/messages'] });
+                                    toast({ title: "Marked as read" });
+                                  } catch {
+                                    toast({ title: "Error", description: "Failed to mark as read", variant: "destructive" });
+                                  }
+                                }}
+                                data-testid={`button-mark-read-${msg.id}`}
+                              >
+                                <Check className="w-3 h-3 mr-1" /> Mark Read
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={async () => {
+                                try {
+                                  await apiRequest('DELETE', `/api/messages/${msg.id}`);
+                                  queryClient.invalidateQueries({ queryKey: ['/api/messages'] });
+                                  toast({ title: "Message deleted" });
+                                } catch {
+                                  toast({ title: "Error", description: "Failed to delete", variant: "destructive" });
+                                }
+                              }}
+                              data-testid={`button-delete-message-${msg.id}`}
+                            >
+                              <Trash2 className="w-3 h-3 mr-1" /> Delete
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
 
             {/* Gallery Management Tab */}
             <TabsContent value="gallery" className="mt-8">

@@ -30,10 +30,20 @@ export const galleryItems = pgTable("gallery_items", {
   featured: boolean("featured").default(false),
 });
 
+export const contactMessages = pgTable("contact_messages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  message: text("message").notNull(),
+  createdAt: text("created_at").notNull(),
+  read: boolean("read").default(false),
+});
+
 // === SCHEMAS ===
 
 export const insertProfileSchema = createInsertSchema(profile);
 export const insertGalleryItemSchema = createInsertSchema(galleryItems);
+export const insertContactMessageSchema = createInsertSchema(contactMessages).omit({ id: true, read: true });
 
 // === TYPES ===
 
@@ -42,3 +52,6 @@ export type InsertProfile = z.infer<typeof insertProfileSchema>;
 
 export type GalleryItem = typeof galleryItems.$inferSelect;
 export type InsertGalleryItem = z.infer<typeof insertGalleryItemSchema>;
+
+export type ContactMessage = typeof contactMessages.$inferSelect;
+export type InsertContactMessage = z.infer<typeof insertContactMessageSchema>;

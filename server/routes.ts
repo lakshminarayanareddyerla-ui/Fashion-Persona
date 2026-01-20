@@ -156,5 +156,50 @@ export async function registerRoutes(
     res.status(204).end();
   });
 
+  // Contact messages routes
+  app.post(api.messages.create.path, async (req, res) => {
+    try {
+      const input = api.messages.create.input.parse({
+        ...req.body,
+        createdAt: new Date().toISOString(),
+      });
+      const msg = await storage.createContactMessage(input);
+      res.status(201).json(msg);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  app.get(api.messages.list.path, requireAdmin, async (_req, res) => {
+    const messages = await storage.getContactMessages();
+    res.json(messages);
+  });
+
+  app.patch(api.messages.markRead.path, requireAdmin, async (req, res) => {
+    const idParam = req.params.id;
+    const id = parseInt(Array.isArray(idParam) ? idParam[0] : idParam);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    await storage.markMessageRead(id);
+    res.json({ success: true });
+  });
+
+  app.delete(api.messages.delete.path, requireAdmin, async (req, res) => {
+    const idParam = req.params.id;
+    const id = parseInt(Array.isArray(idParam) ? idParam[0] : idParam);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid ID" });
+    }
+    await storage.deleteContactMessage(id);
+    res.status(204).end();
+  });
+
   return httpServer;
 }

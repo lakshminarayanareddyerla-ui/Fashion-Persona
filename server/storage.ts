@@ -1,6 +1,6 @@
 import { db } from "./db";
-import { profile, galleryItems, type Profile, type InsertProfile, type GalleryItem, type InsertGalleryItem } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { profile, galleryItems, contactMessages, type Profile, type InsertProfile, type GalleryItem, type InsertGalleryItem, type ContactMessage, type InsertContactMessage } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
   getProfile(): Promise<Profile | undefined>;
@@ -8,6 +8,10 @@ export interface IStorage {
   getGalleryItems(): Promise<GalleryItem[]>;
   createGalleryItem(item: InsertGalleryItem): Promise<GalleryItem>;
   deleteGalleryItem(id: number): Promise<void>;
+  getContactMessages(): Promise<ContactMessage[]>;
+  createContactMessage(msg: InsertContactMessage): Promise<ContactMessage>;
+  markMessageRead(id: number): Promise<void>;
+  deleteContactMessage(id: number): Promise<void>;
   seedData(): Promise<void>;
 }
 
@@ -41,6 +45,23 @@ export class DatabaseStorage implements IStorage {
 
   async deleteGalleryItem(id: number): Promise<void> {
     await db.delete(galleryItems).where(eq(galleryItems.id, id));
+  }
+
+  async getContactMessages(): Promise<ContactMessage[]> {
+    return await db.select().from(contactMessages).orderBy(desc(contactMessages.id));
+  }
+
+  async createContactMessage(msg: InsertContactMessage): Promise<ContactMessage> {
+    const [newMsg] = await db.insert(contactMessages).values(msg).returning();
+    return newMsg;
+  }
+
+  async markMessageRead(id: number): Promise<void> {
+    await db.update(contactMessages).set({ read: true }).where(eq(contactMessages.id, id));
+  }
+
+  async deleteContactMessage(id: number): Promise<void> {
+    await db.delete(contactMessages).where(eq(contactMessages.id, id));
   }
 
   async seedData(): Promise<void> {

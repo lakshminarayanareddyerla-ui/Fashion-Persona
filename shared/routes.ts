@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertProfileSchema, insertGalleryItemSchema, profile, galleryItems } from './schema';
+import { insertProfileSchema, insertGalleryItemSchema, insertContactMessageSchema, profile, galleryItems, contactMessages } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -54,6 +54,40 @@ export const api = {
     delete: {
       method: 'DELETE' as const,
       path: '/api/gallery/:id',
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    },
+  },
+  messages: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/messages',
+      responses: {
+        200: z.array(z.custom<typeof contactMessages.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/messages',
+      input: insertContactMessageSchema,
+      responses: {
+        201: z.custom<typeof contactMessages.$inferSelect>(),
+        400: errorSchemas.validation,
+      },
+    },
+    markRead: {
+      method: 'PATCH' as const,
+      path: '/api/messages/:id/read',
+      responses: {
+        200: z.object({ success: z.boolean() }),
+        404: errorSchemas.notFound,
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/messages/:id',
       responses: {
         204: z.void(),
         404: errorSchemas.notFound,
