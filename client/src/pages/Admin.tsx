@@ -113,6 +113,7 @@ export default function Admin() {
     height: "",
     location: "",
     email: "",
+    phone: "",
     salary: "",
   });
 
@@ -149,6 +150,7 @@ export default function Admin() {
         height: profile.height || "",
         location: profile.location || "",
         email: profile.email || "",
+        phone: profile.phone || "",
         salary: profile.salary || "",
       });
       
@@ -566,16 +568,27 @@ export default function Admin() {
                             />
                           </div>
                           <div>
-                            <Label htmlFor="salary" className="text-gray-300">Salary / Income</Label>
+                            <Label htmlFor="phone" className="text-gray-300">Phone</Label>
                             <Input
-                              id="salary"
-                              value={profileForm.salary}
-                              onChange={(e) => setProfileForm({ ...profileForm, salary: e.target.value })}
+                              id="phone"
+                              value={profileForm.phone}
+                              onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
                               className="bg-black border-white/20 text-white"
-                              placeholder="$120,000/yr"
-                              data-testid="input-salary"
+                              placeholder="+1 (555) 123-4567"
+                              data-testid="input-phone"
                             />
                           </div>
+                        </div>
+                        <div>
+                          <Label htmlFor="salary" className="text-gray-300">Salary / Income</Label>
+                          <Input
+                            id="salary"
+                            value={profileForm.salary}
+                            onChange={(e) => setProfileForm({ ...profileForm, salary: e.target.value })}
+                            className="bg-black border-white/20 text-white"
+                            placeholder="$120,000/yr"
+                            data-testid="input-salary"
+                          />
                         </div>
                       </div>
 

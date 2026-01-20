@@ -12,6 +12,7 @@ export const profile = pgTable("profile", {
   height: text("height"),
   location: text("location"),
   email: text("email"),
+  phone: text("phone"),
   salary: text("salary"), // Stored as text for flexibility (e.g. "$120k/yr")
   details: jsonb("details").$type<{
     dob: string;

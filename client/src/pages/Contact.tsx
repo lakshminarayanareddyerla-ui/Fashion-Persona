@@ -6,6 +6,7 @@ import { z } from "zod";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, Instagram, Linkedin, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useProfile } from "@/hooks/use-profile";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name is required"),
@@ -15,12 +16,12 @@ const contactSchema = z.object({
 
 export default function Contact() {
   const { toast } = useToast();
+  const { data: profile } = useProfile();
   const form = useForm<z.infer<typeof contactSchema>>({
     resolver: zodResolver(contactSchema),
   });
 
-  const onSubmit = (data: any) => {
-    // In a real app, send to API. For now, simulate success.
+  const onSubmit = (data: z.infer<typeof contactSchema>) => {
     console.log(data);
     toast({
       title: "Message Sent",
@@ -43,35 +44,35 @@ export default function Contact() {
             />
             
             <div className="space-y-8 mt-12">
-              <div className="flex items-start gap-4">
+              <div className="flex items-start gap-4" data-testid="contact-email">
                 <div className="bg-zinc-900 p-3 rounded-none border border-white/10">
                   <Mail className="text-white" size={20} />
                 </div>
                 <div>
                   <h4 className="text-white font-display text-lg">Email</h4>
-                  <a href="mailto:lakshminarayana@example.com" className="text-gray-500 hover:text-white transition-colors">
-                    lakshminarayana@example.com
+                  <a href={`mailto:${profile?.email || ''}`} className="text-gray-500 hover:text-white transition-colors">
+                    {profile?.email || "Loading..."}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4">
+              <div className="flex items-start gap-4" data-testid="contact-phone">
                 <div className="bg-zinc-900 p-3 rounded-none border border-white/10">
                   <Phone className="text-white" size={20} />
                 </div>
                 <div>
                   <h4 className="text-white font-display text-lg">Phone</h4>
-                  <p className="text-gray-500">+1 (555) 123-4567</p>
+                  <p className="text-gray-500">{profile?.phone || "Not provided"}</p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-4">
+              <div className="flex items-start gap-4" data-testid="contact-location">
                 <div className="bg-zinc-900 p-3 rounded-none border border-white/10">
                   <MapPin className="text-white" size={20} />
                 </div>
                 <div>
                   <h4 className="text-white font-display text-lg">Location</h4>
-                  <p className="text-gray-500">Michigan, USA</p>
+                  <p className="text-gray-500">{profile?.location || "Not provided"}</p>
                 </div>
               </div>
             </div>
@@ -79,10 +80,10 @@ export default function Contact() {
             <div className="mt-16">
               <h4 className="font-mono text-xs uppercase tracking-widest text-gray-500 mb-6">Social Profiles</h4>
               <div className="flex gap-4">
-                <a href="#" className="w-12 h-12 flex items-center justify-center border border-white/20 text-white hover:bg-white hover:text-black transition-all">
+                <a href="#" className="w-12 h-12 flex items-center justify-center border border-white/20 text-white hover:bg-white hover:text-black transition-all" data-testid="link-instagram">
                   <Instagram size={20} />
                 </a>
-                <a href="#" className="w-12 h-12 flex items-center justify-center border border-white/20 text-white hover:bg-white hover:text-black transition-all">
+                <a href="#" className="w-12 h-12 flex items-center justify-center border border-white/20 text-white hover:bg-white hover:text-black transition-all" data-testid="link-linkedin">
                   <Linkedin size={20} />
                 </a>
               </div>
@@ -105,6 +106,7 @@ export default function Contact() {
                   {...form.register("name")}
                   className="w-full bg-black border border-white/10 p-4 text-white focus:outline-none focus:border-white/50 transition-colors"
                   placeholder="Your Name"
+                  data-testid="input-contact-name"
                 />
                 {form.formState.errors.name && (
                   <span className="text-red-500 text-xs">{form.formState.errors.name.message}</span>
@@ -117,6 +119,7 @@ export default function Contact() {
                   {...form.register("email")}
                   className="w-full bg-black border border-white/10 p-4 text-white focus:outline-none focus:border-white/50 transition-colors"
                   placeholder="your@email.com"
+                  data-testid="input-contact-email"
                 />
                 {form.formState.errors.email && (
                   <span className="text-red-500 text-xs">{form.formState.errors.email.message}</span>
@@ -130,6 +133,7 @@ export default function Contact() {
                   rows={4}
                   className="w-full bg-black border border-white/10 p-4 text-white focus:outline-none focus:border-white/50 transition-colors resize-none"
                   placeholder="Tell me about your proposal..."
+                  data-testid="input-contact-message"
                 />
                 {form.formState.errors.message && (
                   <span className="text-red-500 text-xs">{form.formState.errors.message.message}</span>
@@ -139,6 +143,7 @@ export default function Contact() {
               <button 
                 type="submit"
                 className="w-full bg-white text-black font-mono uppercase tracking-widest text-sm py-4 hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
+                data-testid="button-send-message"
               >
                 Send Message <Send size={14} />
               </button>
