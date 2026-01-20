@@ -64,14 +64,14 @@ export async function registerRoutes(
 
   // Admin login endpoint
   app.post("/api/admin/login", (req, res) => {
-    const { password } = req.body;
-    const adminPassword = process.env.ADMIN_PASSWORD;
+    const adminPassword = (process.env.ADMIN_PASSWORD || "").trim();
+    const inputPassword = (req.body.password || "").trim();
     
     if (!adminPassword) {
       return res.status(500).json({ message: "Admin password not configured" });
     }
     
-    if (password === adminPassword) {
+    if (inputPassword === adminPassword) {
       req.session.isAdmin = true;
       return res.json({ success: true, message: "Login successful" });
     }
