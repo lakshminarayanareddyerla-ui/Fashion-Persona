@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { X } from "lucide-react";
+import type { GalleryItem } from "@shared/schema";
 
 const categories = ["all", "fashion", "portrait", "lifestyle"];
 
@@ -14,11 +15,11 @@ export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
 
-  const items = galleryItems || [];
+  const items: GalleryItem[] = galleryItems || [];
   
   const filteredItems = activeCategory === "all" 
     ? items 
-    : items.filter(item => item.category === activeCategory);
+    : items.filter((item: GalleryItem) => item.category === activeCategory);
 
   return (
     <PageTransition>
@@ -63,7 +64,7 @@ export default function Gallery() {
 
           {/* Masonry-style Grid */}
           <div className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8">
-            {filteredItems.map((item, index) => (
+            {filteredItems.map((item: GalleryItem, index: number) => (
               <motion.div
                 key={item.id}
                 initial={{ opacity: 0, y: 20 }}
