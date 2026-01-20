@@ -80,7 +80,7 @@ export default function Home() {
           >
             <div className="relative z-10">
               <ParallaxImage 
-                src="/images/high_res/me_5.jpg" 
+                src="/images/hero-blue-suit.jpg" 
                 alt="Portrait"
                 aspectRatio="aspect-[3/4]"
                 className="w-full"
