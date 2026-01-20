@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Trash2, Plus, Save, Image, User, RefreshCw, Lock, LogOut, Upload } from "lucide-react";
+import { Trash2, Plus, Save, Image, User, RefreshCw, Lock, LogOut, Upload, GraduationCap, Briefcase, Users } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import type { GalleryItem } from "@shared/schema";
@@ -116,6 +116,17 @@ export default function Admin() {
     salary: "",
   });
 
+  // Education entries
+  const [educationList, setEducationList] = useState<Array<{degree: string; year: string; school: string}>>([]);
+  const [newEducation, setNewEducation] = useState({ degree: "", year: "", school: "" });
+
+  // Career entries  
+  const [careerList, setCareerList] = useState<Array<{company: string; role: string; period: string; description: string}>>([]);
+  const [newCareer, setNewCareer] = useState({ company: "", role: "", period: "", description: "" });
+
+  // Family details
+  const [familyDetails, setFamilyDetails] = useState({ father: "", mother: "", sister: "" });
+
   // New gallery item form
   const [newImage, setNewImage] = useState({
     imageUrl: "",
@@ -140,6 +151,23 @@ export default function Admin() {
         email: profile.email || "",
         salary: profile.salary || "",
       });
+      
+      // Sync education, career, and family from profile.details
+      const details = profile.details as Record<string, unknown> || {};
+      if (Array.isArray(details.education)) {
+        setEducationList(details.education);
+      }
+      if (Array.isArray(details.career)) {
+        setCareerList(details.career);
+      }
+      if (details.family && typeof details.family === 'object') {
+        const family = details.family as Record<string, string>;
+        setFamilyDetails({
+          father: family.father || "",
+          mother: family.mother || "",
+          sister: family.sister || "",
+        });
+      }
     }
   }, [profile]);
 
@@ -156,7 +184,7 @@ export default function Admin() {
 
   // Profile update mutation
   const updateProfileMutation = useMutation({
-    mutationFn: async (data: typeof profileForm) => {
+    mutationFn: async (data: Record<string, unknown>) => {
       return apiRequest("PATCH", "/api/profile", data);
     },
     onSuccess: () => {
@@ -199,7 +227,35 @@ export default function Admin() {
 
   const handleProfileSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfileMutation.mutate(profileForm);
+    const details = {
+      ...(profile?.details as Record<string, unknown> || {}),
+      education: educationList,
+      career: careerList,
+      family: familyDetails,
+    };
+    updateProfileMutation.mutate({ ...profileForm, details });
+  };
+
+  // Education management
+  const addEducation = () => {
+    if (newEducation.degree && newEducation.year) {
+      setEducationList([...educationList, { ...newEducation }]);
+      setNewEducation({ degree: "", year: "", school: "" });
+    }
+  };
+  const removeEducation = (index: number) => {
+    setEducationList(educationList.filter((_, i) => i !== index));
+  };
+
+  // Career management
+  const addCareer = () => {
+    if (newCareer.company && newCareer.role) {
+      setCareerList([...careerList, { ...newCareer }]);
+      setNewCareer({ company: "", role: "", period: "", description: "" });
+    }
+  };
+  const removeCareer = (index: number) => {
+    setCareerList(careerList.filter((_, i) => i !== index));
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -522,14 +578,161 @@ export default function Admin() {
                           </div>
                         </div>
                       </div>
+
+                      {/* Education Section */}
+                      <div className="border-t border-white/10 pt-6 mt-6">
+                        <div className="flex items-center gap-2 mb-4">
+                          <GraduationCap className="w-5 h-5 text-gray-400" />
+                          <h3 className="text-lg font-medium text-white">Education</h3>
+                        </div>
+                        
+                        {educationList.map((edu, index) => (
+                          <div key={index} className="flex items-center gap-2 mb-2 p-3 bg-black/50 rounded-md" data-testid={`education-item-${index}`}>
+                            <div className="flex-1">
+                              <p className="text-white text-sm">{edu.degree}</p>
+                              <p className="text-gray-500 text-xs">{edu.school} • {edu.year}</p>
+                            </div>
+                            <Button type="button" variant="ghost" size="sm" onClick={() => removeEducation(index)} data-testid={`button-remove-education-${index}`}>
+                              <Trash2 className="w-4 h-4 text-red-400" />
+                            </Button>
+                          </div>
+                        ))}
+                        
+                        <div className="grid grid-cols-3 gap-2 mt-3">
+                          <Input
+                            placeholder="Degree"
+                            value={newEducation.degree}
+                            onChange={(e) => setNewEducation({ ...newEducation, degree: e.target.value })}
+                            className="bg-black border-white/20 text-white text-sm"
+                            data-testid="input-new-education-degree"
+                          />
+                          <Input
+                            placeholder="School"
+                            value={newEducation.school}
+                            onChange={(e) => setNewEducation({ ...newEducation, school: e.target.value })}
+                            className="bg-black border-white/20 text-white text-sm"
+                            data-testid="input-new-education-school"
+                          />
+                          <div className="flex gap-2">
+                            <Input
+                              placeholder="Year"
+                              value={newEducation.year}
+                              onChange={(e) => setNewEducation({ ...newEducation, year: e.target.value })}
+                              className="bg-black border-white/20 text-white text-sm"
+                              data-testid="input-new-education-year"
+                            />
+                            <Button type="button" size="sm" onClick={addEducation} data-testid="button-add-education">
+                              <Plus className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Career Section */}
+                      <div className="border-t border-white/10 pt-6 mt-6">
+                        <div className="flex items-center gap-2 mb-4">
+                          <Briefcase className="w-5 h-5 text-gray-400" />
+                          <h3 className="text-lg font-medium text-white">Career History</h3>
+                        </div>
+                        
+                        {careerList.map((job, index) => (
+                          <div key={index} className="flex items-center gap-2 mb-2 p-3 bg-black/50 rounded-md" data-testid={`career-item-${index}`}>
+                            <div className="flex-1">
+                              <p className="text-white text-sm">{job.role} at {job.company}</p>
+                              <p className="text-gray-500 text-xs">{job.period} • {job.description}</p>
+                            </div>
+                            <Button type="button" variant="ghost" size="sm" onClick={() => removeCareer(index)} data-testid={`button-remove-career-${index}`}>
+                              <Trash2 className="w-4 h-4 text-red-400" />
+                            </Button>
+                          </div>
+                        ))}
+                        
+                        <div className="grid grid-cols-2 gap-2 mt-3">
+                          <Input
+                            placeholder="Company"
+                            value={newCareer.company}
+                            onChange={(e) => setNewCareer({ ...newCareer, company: e.target.value })}
+                            className="bg-black border-white/20 text-white text-sm"
+                            data-testid="input-new-career-company"
+                          />
+                          <Input
+                            placeholder="Role/Title"
+                            value={newCareer.role}
+                            onChange={(e) => setNewCareer({ ...newCareer, role: e.target.value })}
+                            className="bg-black border-white/20 text-white text-sm"
+                            data-testid="input-new-career-role"
+                          />
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 mt-2">
+                          <Input
+                            placeholder="Period (e.g., 2020-Present)"
+                            value={newCareer.period}
+                            onChange={(e) => setNewCareer({ ...newCareer, period: e.target.value })}
+                            className="bg-black border-white/20 text-white text-sm"
+                            data-testid="input-new-career-period"
+                          />
+                          <Input
+                            placeholder="Brief description"
+                            value={newCareer.description}
+                            onChange={(e) => setNewCareer({ ...newCareer, description: e.target.value })}
+                            className="bg-black border-white/20 text-white text-sm"
+                            data-testid="input-new-career-description"
+                          />
+                          <Button type="button" onClick={addCareer} data-testid="button-add-career">
+                            <Plus className="w-4 h-4 mr-1" /> Add
+                          </Button>
+                        </div>
+                      </div>
+
+                      {/* Family Section */}
+                      <div className="border-t border-white/10 pt-6 mt-6">
+                        <div className="flex items-center gap-2 mb-4">
+                          <Users className="w-5 h-5 text-gray-400" />
+                          <h3 className="text-lg font-medium text-white">Family Details</h3>
+                        </div>
+                        
+                        <div className="grid gap-3">
+                          <div>
+                            <Label className="text-gray-300 text-sm">Father</Label>
+                            <Input
+                              placeholder="Father's name and occupation"
+                              value={familyDetails.father}
+                              onChange={(e) => setFamilyDetails({ ...familyDetails, father: e.target.value })}
+                              className="bg-black border-white/20 text-white"
+                              data-testid="input-family-father"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-gray-300 text-sm">Mother</Label>
+                            <Input
+                              placeholder="Mother's name and occupation"
+                              value={familyDetails.mother}
+                              onChange={(e) => setFamilyDetails({ ...familyDetails, mother: e.target.value })}
+                              className="bg-black border-white/20 text-white"
+                              data-testid="input-family-mother"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-gray-300 text-sm">Siblings</Label>
+                            <Input
+                              placeholder="Sibling's name and details"
+                              value={familyDetails.sister}
+                              onChange={(e) => setFamilyDetails({ ...familyDetails, sister: e.target.value })}
+                              className="bg-black border-white/20 text-white"
+                              data-testid="input-family-sister"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
                       <Button 
                         type="submit" 
-                        className="w-full"
+                        className="w-full mt-6"
                         disabled={updateProfileMutation.isPending}
                         data-testid="button-save-profile"
                       >
                         {updateProfileMutation.isPending ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Save className="w-4 h-4 mr-2" />}
-                        Save Profile
+                        Save All Profile Data
                       </Button>
                     </form>
                   )}
