@@ -4,9 +4,10 @@ import { eq } from "drizzle-orm";
 
 export interface IStorage {
   getProfile(): Promise<Profile | undefined>;
-  createProfile(profile: InsertProfile): Promise<Profile>;
+  updateProfile(updates: Partial<InsertProfile>): Promise<Profile>;
   getGalleryItems(): Promise<GalleryItem[]>;
   createGalleryItem(item: InsertGalleryItem): Promise<GalleryItem>;
+  deleteGalleryItem(id: number): Promise<void>;
   seedData(): Promise<void>;
 }
 
@@ -16,9 +17,17 @@ export class DatabaseStorage implements IStorage {
     return result[0];
   }
 
-  async createProfile(insertProfile: InsertProfile): Promise<Profile> {
-    const [newProfile] = await db.insert(profile).values(insertProfile).returning();
-    return newProfile;
+  async updateProfile(updates: Partial<InsertProfile>): Promise<Profile> {
+    const existing = await this.getProfile();
+    if (!existing) {
+      const [newProfile] = await db.insert(profile).values(updates as any).returning();
+      return newProfile;
+    }
+    const [updated] = await db.update(profile)
+      .set(updates)
+      .where(eq(profile.id, existing.id))
+      .returning();
+    return updated;
   }
 
   async getGalleryItems(): Promise<GalleryItem[]> {
@@ -30,17 +39,21 @@ export class DatabaseStorage implements IStorage {
     return newItem;
   }
 
+  async deleteGalleryItem(id: number): Promise<void> {
+    await db.delete(galleryItems).where(eq(galleryItems.id, id));
+  }
+
   async seedData(): Promise<void> {
     const existingProfile = await this.getProfile();
     if (!existingProfile) {
-      await this.createProfile({
+      await this.updateProfile({
         name: "Lakshmi Narayana Reddy",
         title: "Fashion Enthusiast & Tech Professional",
         bio: "Bridging the gap between technology and high fashion. Based in the USA, with roots in Tirupati, India. I am passionate about fitness, travel, and exploring the cutting edge of style.",
         height: "5'11\"",
         location: "Phoenix, AZ, USA",
         email: "contact@example.com",
-        salary: "$120,000/yr", // Placeholder as requested
+        salary: "$120,000/yr",
         details: {
           dob: "20 October 1996",
           zodiac: "Capricorn (Makara)",
@@ -55,26 +68,27 @@ export class DatabaseStorage implements IStorage {
           }
         }
       });
+    }
 
-      const images = [
-        // Portraits
-        ...Array.from({ length: 12 }, (_, i) => ({
-          imageUrl: `/images/portrait_${i + 1}.jpg`,
-          category: 'portrait',
-          caption: 'Lakshmi Narayana Reddy',
-          featured: i < 4
-        })),
-        // Fashion
-        ...Array.from({ length: 6 }, (_, i) => ({
-          imageUrl: `/images/fashion_${i + 1}.jpg`,
-          category: 'fashion',
-          caption: 'Style & Trends',
-          featured: i < 2
-        }))
+    const currentItems = await this.getGalleryItems();
+    if (currentItems.length <= 18) { // Only seed if we haven't added the new ones
+      const newImages = [
+        { imageUrl: "/images/high_res/me_1.jpg", category: "portrait", caption: "Personal Style 1", featured: true },
+        { imageUrl: "/images/high_res/me_2.jpg", category: "fashion", caption: "Personal Style 2", featured: true },
+        { imageUrl: "/images/high_res/me_3.jpg", category: "portrait", caption: "Personal Style 3", featured: true },
+        { imageUrl: "/images/high_res/me_4.jpg", category: "lifestyle", caption: "Personal Style 4", featured: true },
+        { imageUrl: "/images/high_res/me_5.jpg", category: "portrait", caption: "Personal Style 5", featured: true },
+        { imageUrl: "/images/high_res/me_6.jpg", category: "fashion", caption: "Personal Style 6", featured: true },
+        { imageUrl: "/images/high_res/me_7.jpg", category: "lifestyle", caption: "Personal Style 7", featured: true },
+        { imageUrl: "/images/high_res/me_8.jpg", category: "portrait", caption: "Personal Style 8", featured: true },
+        { imageUrl: "/images/high_res/me_9.jpg", category: "fashion", caption: "Personal Style 9", featured: true },
       ];
 
-      for (const img of images) {
-        await this.createGalleryItem(img);
+      for (const img of newImages) {
+        // Check if already exists to avoid duplicates
+        if (!currentItems.find(item => item.imageUrl === img.imageUrl)) {
+          await this.createGalleryItem(img);
+        }
       }
     }
   }
