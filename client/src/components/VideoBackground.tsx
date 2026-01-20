@@ -38,6 +38,7 @@ export function VideoBackground() {
             muted
             loop
             playsInline
+            preload="auto"
             data-testid="video-left"
           >
             <source src={videos[0]} type="video/mp4" />
@@ -53,6 +54,7 @@ export function VideoBackground() {
             muted
             loop
             playsInline
+            preload="auto"
             data-testid="video-center"
           >
             <source src={videos[1]} type="video/mp4" />
@@ -68,6 +70,7 @@ export function VideoBackground() {
             muted
             loop
             playsInline
+            preload="auto"
             data-testid="video-right"
           >
             <source src={videos[2]} type="video/mp4" />
