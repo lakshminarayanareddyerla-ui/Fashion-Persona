@@ -10,9 +10,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
-import { Trash2, Plus, Save, Image, User, RefreshCw, Lock, LogOut } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Trash2, Plus, Save, Image, User, RefreshCw, Lock, LogOut, Upload } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import type { GalleryItem } from "@shared/schema";
 
 function LoginForm({ onLogin }: { onLogin: () => void }) {
   const [password, setPassword] = useState("");
@@ -121,6 +122,11 @@ export default function Admin() {
     category: "portrait",
     caption: "",
   });
+  
+  // File upload state
+  const [uploading, setUploading] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Sync form with profile when it loads using useEffect
   useEffect(() => {
@@ -196,13 +202,57 @@ export default function Admin() {
     updateProfileMutation.mutate(profileForm);
   };
 
-  const handleAddImage = (e: React.FormEvent) => {
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+    }
+  };
+
+  const handleAddImage = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newImage.imageUrl) {
-      toast({ title: "Error", description: "Please enter an image URL.", variant: "destructive" });
+    
+    if (!selectedFile) {
+      toast({ title: "Error", description: "Please select a photo from your computer.", variant: "destructive" });
       return;
     }
-    addGalleryMutation.mutate(newImage);
+
+    setUploading(true);
+    
+    try {
+      // Upload the file first
+      const formData = new FormData();
+      formData.append("photo", selectedFile);
+      
+      const uploadRes = await fetch("/api/upload", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+      
+      if (!uploadRes.ok) {
+        throw new Error("Upload failed");
+      }
+      
+      const { imageUrl } = await uploadRes.json();
+      
+      // Now add to gallery
+      addGalleryMutation.mutate({
+        imageUrl,
+        category: newImage.category,
+        caption: newImage.caption,
+      });
+      
+      // Reset form
+      setSelectedFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } catch {
+      toast({ title: "Error", description: "Failed to upload photo. Please try again.", variant: "destructive" });
+    } finally {
+      setUploading(false);
+    }
   };
 
   // Show loading state
@@ -265,16 +315,38 @@ export default function Admin() {
                   <form onSubmit={handleAddImage} className="space-y-4">
                     <div className="grid gap-4">
                       <div>
-                        <Label htmlFor="imageUrl" className="text-gray-300">Image URL</Label>
-                        <Input
-                          id="imageUrl"
-                          placeholder="/images/high_res/your-photo.jpg"
-                          value={newImage.imageUrl}
-                          onChange={(e) => setNewImage({ ...newImage, imageUrl: e.target.value })}
-                          className="bg-black border-white/20 text-white"
-                          data-testid="input-image-url"
+                        <Label className="text-gray-300">Select Photo</Label>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleFileSelect}
+                          className="hidden"
+                          data-testid="input-file"
                         />
-                        <p className="text-xs text-gray-500 mt-1">Tip: Upload photos to /images/high_res/ folder</p>
+                        <div className="flex gap-3 items-center mt-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="flex-1"
+                            data-testid="button-choose-file"
+                          >
+                            <Upload className="w-4 h-4 mr-2" />
+                            {selectedFile ? "Change Photo" : "Choose Photo from Computer"}
+                          </Button>
+                        </div>
+                        {selectedFile && (
+                          <div className="mt-3 p-3 bg-black/50 rounded-md border border-white/10">
+                            <p className="text-sm text-green-400 flex items-center gap-2">
+                              <Image className="w-4 h-4" />
+                              {selectedFile.name}
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                              {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                            </p>
+                          </div>
+                        )}
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div>
@@ -306,11 +378,11 @@ export default function Admin() {
                     <Button 
                       type="submit" 
                       className="w-full"
-                      disabled={addGalleryMutation.isPending}
+                      disabled={uploading || addGalleryMutation.isPending || !selectedFile}
                       data-testid="button-add-photo"
                     >
-                      {addGalleryMutation.isPending ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
-                      Add Photo
+                      {(uploading || addGalleryMutation.isPending) ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : <Plus className="w-4 h-4 mr-2" />}
+                      {uploading ? "Uploading..." : "Add Photo to Gallery"}
                     </Button>
                   </form>
                 </CardContent>
@@ -329,7 +401,7 @@ export default function Admin() {
                   )}
                   
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {galleryItems?.map((item) => (
+                    {galleryItems?.map((item: GalleryItem) => (
                       <div key={item.id} className="relative group" data-testid={`admin-gallery-item-${item.id}`}>
                         <img 
                           src={item.imageUrl} 

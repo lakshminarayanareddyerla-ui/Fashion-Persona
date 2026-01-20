@@ -3,6 +3,41 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+// Configure multer for file uploads
+const uploadDir = path.join(process.cwd(), "client/public/images/uploads");
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+const fileStorage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    cb(null, uploadDir);
+  },
+  filename: (_req, file, cb) => {
+    const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+    const ext = path.extname(file.originalname);
+    cb(null, `photo-${uniqueSuffix}${ext}`);
+  },
+});
+
+const upload = multer({
+  storage: fileStorage,
+  limits: { fileSize: 20 * 1024 * 1024 }, // 20MB limit
+  fileFilter: (_req, file, cb) => {
+    const allowedTypes = /jpeg|jpg|png|webp/;
+    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+    const mimetype = allowedTypes.test(file.mimetype);
+    if (extname && mimetype) {
+      cb(null, true);
+    } else {
+      cb(new Error("Only image files (jpg, png, webp) are allowed"));
+    }
+  },
+});
 
 // Extend express-session types
 declare module "express-session" {
@@ -55,6 +90,15 @@ export async function registerRoutes(
     res.json({ isAdmin: !!req.session?.isAdmin });
   });
 
+  // File upload endpoint (protected)
+  app.post("/api/upload", requireAdmin, upload.single("photo"), (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ message: "No file uploaded" });
+    }
+    const imageUrl = `/images/uploads/${req.file.filename}`;
+    res.json({ success: true, imageUrl });
+  });
+
   // Public routes (read-only)
   app.get(api.profile.get.path, async (_req, res) => {
     const profile = await storage.getProfile();
@@ -103,7 +147,8 @@ export async function registerRoutes(
   });
 
   app.delete(api.gallery.delete.path, requireAdmin, async (req, res) => {
-    const id = parseInt(req.params.id);
+    const idParam = req.params.id;
+    const id = parseInt(Array.isArray(idParam) ? idParam[0] : idParam);
     if (isNaN(id)) {
       return res.status(400).json({ message: "Invalid ID" });
     }
