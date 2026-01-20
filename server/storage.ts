@@ -28,7 +28,7 @@ export class DatabaseStorage implements IStorage {
       return newProfile;
     }
     const [updated] = await db.update(profile)
-      .set(updates)
+      .set(updates as any)
       .where(eq(profile.id, existing.id))
       .returning();
     return updated;
@@ -92,24 +92,44 @@ export class DatabaseStorage implements IStorage {
     }
 
     const currentItems = await this.getGalleryItems();
-    if (currentItems.length <= 18) { // Only seed if we haven't added the new ones
-      const newImages = [
-        { imageUrl: "/images/high_res/me_1.jpg", category: "portrait", caption: "Personal Style 1", featured: true },
-        { imageUrl: "/images/high_res/me_2.jpg", category: "fashion", caption: "Personal Style 2", featured: true },
-        { imageUrl: "/images/high_res/me_3.jpg", category: "portrait", caption: "Personal Style 3", featured: true },
-        { imageUrl: "/images/high_res/me_4.jpg", category: "lifestyle", caption: "Personal Style 4", featured: true },
-        { imageUrl: "/images/high_res/me_5.jpg", category: "portrait", caption: "Personal Style 5", featured: true },
-        { imageUrl: "/images/high_res/me_6.jpg", category: "fashion", caption: "Personal Style 6", featured: true },
-        { imageUrl: "/images/high_res/me_7.jpg", category: "lifestyle", caption: "Personal Style 7", featured: true },
-        { imageUrl: "/images/high_res/me_8.jpg", category: "portrait", caption: "Personal Style 8", featured: true },
-        { imageUrl: "/images/high_res/me_9.jpg", category: "fashion", caption: "Personal Style 9", featured: true },
+    // Check if we have old seed images (from /images/high_res/) and replace with new ones
+    const hasOldImages = currentItems.some(item => item.imageUrl.includes('/images/high_res/'));
+    
+    if (currentItems.length === 0 || hasOldImages) {
+      // Clear old images if they exist
+      if (hasOldImages) {
+        for (const item of currentItems) {
+          await this.deleteGalleryItem(item.id);
+        }
+      }
+      
+      const galleryImages = [
+        { imageUrl: "/images/uploads/photo-1768934182043-461183085.jpg", category: "fashion", caption: "Fashion Look", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934222435-647765298.jpg", category: "lifestyle", caption: "Lifestyle", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934237127-602644716.jpg", category: "fashion", caption: "Fashion", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934253903-508971422.jpg", category: "lifestyle", caption: "Lifestyle", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934277748-684108939.jpg", category: "fashion", caption: "Fashion", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934311407-257966928.jpg", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934350837-639805284.jpg", category: "fashion", caption: "Fashion", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934392490-846468165.jpg", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934462392-225407961.jpg", category: "fashion", caption: "Fashion", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934484615-46166291.JPG", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934532250-919699770.jpg", category: "lifestyle", caption: "Lifestyle", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934549909-776101726.JPG", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934574606-607799734.JPG", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934620488-40460627.jpg", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934648575-620815165.jpg", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934789941-593354346.JPG", category: "fashion", caption: "Fashion", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934906142-585328533.jpg", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768934916281-470752654.jpg", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768935034298-934904219.jpg", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768935193087-867006575.jpg", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768935252519-117750665.jpg", category: "portrait", caption: "Portrait", featured: true },
+        { imageUrl: "/images/uploads/photo-1768935366986-533725535.jpg", category: "portrait", caption: "Portrait", featured: true },
       ];
 
-      for (const img of newImages) {
-        // Check if already exists to avoid duplicates
-        if (!currentItems.find(item => item.imageUrl === img.imageUrl)) {
-          await this.createGalleryItem(img);
-        }
+      for (const img of galleryImages) {
+        await this.createGalleryItem(img);
       }
     }
   }
