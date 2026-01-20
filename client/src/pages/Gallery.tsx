@@ -78,7 +78,7 @@ export default function Gallery() {
                 <ParallaxImage 
                   src={item.imageUrl} 
                   alt={item.caption || "Gallery Image"} 
-                  aspectRatio="aspect-auto"
+                  aspectRatio="aspect-[4/5]"
                 />
                 
                 <div className="absolute bottom-0 left-0 right-0 p-6 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-t from-black/90 to-transparent">
