@@ -83,9 +83,11 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
-        mono: ["var(--font-mono)"],
+        sans: ["'DM Sans'", "sans-serif"],
+        serif: ["'Playfair Display'", "serif"],
+        mono: ["'Space Mono'", "monospace"],
+        display: ["'Playfair Display'", "serif"],
+        body: ["'DM Sans'", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {

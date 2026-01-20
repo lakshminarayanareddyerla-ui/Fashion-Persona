@@ -1,18 +1,43 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+// === TABLE DEFINITIONS ===
+
+export const profile = pgTable("profile", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  title: text("title").notNull(),
+  bio: text("bio").notNull(),
+  height: text("height"),
+  location: text("location"),
+  email: text("email"),
+  salary: text("salary"), // Stored as text for flexibility (e.g. "$120k/yr")
+  details: jsonb("details").$type<{
+    dob: string;
+    zodiac: string;
+    education: { degree: string; year: string; school?: string }[];
+    family: { father: string; mother: string; sister: string };
+  }>(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const galleryItems = pgTable("gallery_items", {
+  id: serial("id").primaryKey(),
+  imageUrl: text("image_url").notNull(),
+  category: text("category").notNull(), // 'portrait', 'fashion', 'lifestyle'
+  caption: text("caption"),
+  featured: boolean("featured").default(false),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+// === SCHEMAS ===
+
+export const insertProfileSchema = createInsertSchema(profile);
+export const insertGalleryItemSchema = createInsertSchema(galleryItems);
+
+// === TYPES ===
+
+export type Profile = typeof profile.$inferSelect;
+export type InsertProfile = z.infer<typeof insertProfileSchema>;
+
+export type GalleryItem = typeof galleryItems.$inferSelect;
+export type InsertGalleryItem = z.infer<typeof insertGalleryItemSchema>;

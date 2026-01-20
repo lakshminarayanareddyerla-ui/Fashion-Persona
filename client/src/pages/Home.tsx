@@ -1,0 +1,112 @@
+import { PageTransition } from "@/components/PageTransition";
+import { ParallaxImage } from "@/components/ParallaxImage";
+import { motion } from "framer-motion";
+import { Link } from "wouter";
+import { ArrowRight, Download } from "lucide-react";
+import { useProfile } from "@/hooks/use-profile";
+
+export default function Home() {
+  const { data: profile } = useProfile();
+
+  return (
+    <PageTransition>
+      {/* Hero Section */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden px-4">
+        {/* Background Texture */}
+        <div className="absolute inset-0 opacity-[0.03] bg-[url('https://www.transparenttextures.com/patterns/black-linen.png')] pointer-events-none" />
+        
+        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          {/* Text Content */}
+          <div className="lg:col-span-7 z-10 pt-20 lg:pt-0">
+            <motion.p
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 }}
+              className="font-mono text-sm tracking-[0.3em] uppercase text-gray-400 mb-6"
+            >
+              Portfolio 2024
+            </motion.p>
+            
+            <motion.h1 
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.8 }}
+              className="font-display text-5xl sm:text-7xl md:text-8xl font-bold leading-[0.9] text-white mb-8"
+            >
+              Lakshmi <br/>
+              <span className="text-gray-500 italic">Narayana</span> <br/>
+              Reddy
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="font-body text-lg text-gray-400 max-w-md mb-10 leading-relaxed"
+            >
+              Fashion enthusiast, professional, and dreamer. Crafting a life of style and substance in the USA.
+            </motion.p>
+
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8 }}
+              className="flex flex-wrap gap-6"
+            >
+              <Link 
+                href="/gallery" 
+                className="bg-white text-black px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-gray-200 transition-colors flex items-center gap-2"
+              >
+                View Collection <ArrowRight size={16} />
+              </Link>
+              <Link 
+                href="/about"
+                className="border border-white/20 text-white px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-white/5 transition-colors"
+              >
+                Bio Data
+              </Link>
+            </motion.div>
+          </div>
+
+          {/* Hero Image */}
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.5, duration: 1 }}
+            className="lg:col-span-5 relative"
+          >
+            <div className="relative z-10">
+              <ParallaxImage 
+                src="/images/portrait_7.jpg" 
+                alt="Lakshmi Narayana Reddy - Fashion Portrait"
+                aspectRatio="aspect-[3/4]"
+                className="w-full"
+              />
+            </div>
+            {/* Decorative Elements */}
+            <div className="absolute -top-10 -right-10 w-full h-full border border-white/10 z-0 hidden md:block" />
+            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-zinc-900 z-20 hidden md:flex items-center justify-center border border-white/10">
+              <span className="font-display text-4xl text-white">29</span>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Intro / Statement */}
+      <section className="py-24 md:py-32 bg-zinc-950 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="font-display text-3xl md:text-5xl leading-tight text-white mb-8"
+          >
+            "Style is a way to say who you are without having to speak. I believe in elegance that is bold, and simplicity that speaks volumes."
+          </motion.h2>
+          <div className="h-20 w-[1px] bg-white/20 mx-auto" />
+        </div>
+      </section>
+    </PageTransition>
+  );
+}
