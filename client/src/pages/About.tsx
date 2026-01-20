@@ -98,16 +98,60 @@ export default function About() {
           {/* Family Section */}
           <div className="mt-24">
             <h3 className="text-2xl font-display text-white mb-8 border-l-2 border-white pl-6">Family Background</h3>
+            
+            {/* Family Photo Cards */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+              {/* Family Photo */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="relative h-80 overflow-hidden group"
+              >
+                <img 
+                  src="/images/family-photo.jpg" 
+                  alt="Family" 
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-8">
+                  <span className="block text-xs font-mono text-gray-400 mb-2 uppercase tracking-widest">Family</span>
+                  <span className="text-2xl font-display text-white">The Reddy Family</span>
+                </div>
+              </motion.div>
+
+              {/* Sister Photo */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 }}
+                className="relative h-80 overflow-hidden group"
+              >
+                <img 
+                  src="/images/sister-photo.jpg" 
+                  alt="With Sister" 
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-8">
+                  <span className="block text-xs font-mono text-gray-400 mb-2 uppercase tracking-widest">Siblings</span>
+                  <span className="text-2xl font-display text-white">With Sister</span>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Family Details */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="p-6 bg-zinc-900/30 border border-white/5">
+              <div className="p-6 bg-zinc-900/30 border border-white/5 backdrop-blur-sm">
                 <span className="block text-xs font-mono text-gray-500 mb-2 uppercase">Father</span>
                 <span className="text-lg text-white">{details.family.father}</span>
               </div>
-              <div className="p-6 bg-zinc-900/30 border border-white/5">
+              <div className="p-6 bg-zinc-900/30 border border-white/5 backdrop-blur-sm">
                 <span className="block text-xs font-mono text-gray-500 mb-2 uppercase">Mother</span>
                 <span className="text-lg text-white">{details.family.mother}</span>
               </div>
-              <div className="p-6 bg-zinc-900/30 border border-white/5">
+              <div className="p-6 bg-zinc-900/30 border border-white/5 backdrop-blur-sm">
                 <span className="block text-xs font-mono text-gray-500 mb-2 uppercase">Sister</span>
                 <span className="text-lg text-white">{details.family.sister}</span>
               </div>
