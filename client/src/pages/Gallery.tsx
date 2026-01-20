@@ -70,7 +70,7 @@ export default function Gallery() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
+                transition={{ duration: 0.3, delay: index * 0.03 }}
                 className="break-inside-avoid relative group cursor-pointer"
                 onClick={() => setSelectedImage(item.imageUrl)}
                 data-testid={`gallery-item-${item.id}`}
