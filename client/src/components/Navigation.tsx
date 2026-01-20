@@ -10,6 +10,7 @@ const links = [
   { href: "/career", label: "Career" },
   { href: "/gallery", label: "Portfolio" },
   { href: "/contact", label: "Contact" },
+  { href: "/admin", label: "Admin" },
 ];
 
 export function Navigation() {

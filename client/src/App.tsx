@@ -8,6 +8,7 @@ import About from "@/pages/About";
 import Career from "@/pages/Career";
 import Gallery from "@/pages/Gallery";
 import Contact from "@/pages/Contact";
+import Admin from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
 import { AnimatePresence } from "framer-motion";
 import { useLocation } from "wouter";
@@ -23,6 +24,7 @@ function Router() {
         <Route path="/career" component={Career} />
         <Route path="/gallery" component={Gallery} />
         <Route path="/contact" component={Contact} />
+        <Route path="/admin" component={Admin} />
         <Route component={NotFound} />
       </Switch>
     </AnimatePresence>

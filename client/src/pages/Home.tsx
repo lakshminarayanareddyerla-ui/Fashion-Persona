@@ -2,7 +2,7 @@ import { PageTransition } from "@/components/PageTransition";
 import { ParallaxImage } from "@/components/ParallaxImage";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
-import { ArrowRight, Download } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useProfile } from "@/hooks/use-profile";
 
 export default function Home() {
@@ -34,9 +34,9 @@ export default function Home() {
               transition={{ delay: 0.4, duration: 0.8 }}
               className="font-display text-5xl sm:text-7xl md:text-8xl font-bold leading-[0.9] text-white mb-8"
             >
-              Lakshmi <br/>
-              <span className="text-gray-500 italic">Narayana</span> <br/>
-              Reddy
+              {profile?.name?.split(' ')[0] || "Lakshmi"} <br/>
+              <span className="text-gray-500 italic">{profile?.name?.split(' ')[1] || "Narayana"}</span> <br/>
+              {profile?.name?.split(' ')[2] || "Reddy"}
             </motion.h1>
 
             <motion.p
@@ -45,7 +45,7 @@ export default function Home() {
               transition={{ delay: 0.6 }}
               className="font-body text-lg text-gray-400 max-w-md mb-10 leading-relaxed"
             >
-              Fashion enthusiast, professional, and dreamer. Crafting a life of style and substance in the USA.
+              {profile?.title || "Fashion enthusiast, professional, and dreamer. Crafting a life of style and substance in the USA."}
             </motion.p>
 
             <motion.div 
@@ -57,19 +57,21 @@ export default function Home() {
               <Link 
                 href="/gallery" 
                 className="bg-white text-black px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-gray-200 transition-colors flex items-center gap-2"
+                data-testid="link-gallery"
               >
                 View Collection <ArrowRight size={16} />
               </Link>
               <Link 
                 href="/about"
                 className="border border-white/20 text-white px-8 py-4 font-mono text-sm uppercase tracking-widest hover:bg-white/5 transition-colors"
+                data-testid="link-about"
               >
                 Bio Data
               </Link>
             </motion.div>
           </div>
 
-          {/* Hero Image */}
+          {/* Hero Image - Updated to use your actual photo */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -78,8 +80,8 @@ export default function Home() {
           >
             <div className="relative z-10">
               <ParallaxImage 
-                src="/images/portrait_7.jpg" 
-                alt="Lakshmi Narayana Reddy - Fashion Portrait"
+                src="/images/high_res/me_5.jpg" 
+                alt="Portrait"
                 aspectRatio="aspect-[3/4]"
                 className="w-full"
               />
@@ -105,6 +107,57 @@ export default function Home() {
             "Style is a way to say who you are without having to speak. I believe in elegance that is bold, and simplicity that speaks volumes."
           </motion.h2>
           <div className="h-20 w-[1px] bg-white/20 mx-auto" />
+        </div>
+      </section>
+
+      {/* Featured Gallery Preview */}
+      <section className="py-24 bg-black px-4">
+        <div className="max-w-7xl mx-auto">
+          <motion.div 
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <p className="font-mono text-xs tracking-[0.3em] uppercase text-gray-500 mb-4">Featured</p>
+            <h2 className="font-display text-4xl md:text-5xl text-white">The Collection</h2>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { src: "/images/high_res/me_1.jpg", label: "Fashion" },
+              { src: "/images/high_res/me_4.jpg", label: "Lifestyle" },
+              { src: "/images/high_res/me_6.jpg", label: "Portrait" },
+            ].map((item, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.2 }}
+                className="group relative overflow-hidden"
+              >
+                <ParallaxImage 
+                  src={item.src} 
+                  alt={item.label}
+                  aspectRatio="aspect-[3/4]"
+                />
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-6">
+                  <span className="font-mono text-xs tracking-widest uppercase text-white">{item.label}</span>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="text-center mt-12">
+            <Link 
+              href="/gallery"
+              className="inline-flex items-center gap-2 font-mono text-sm uppercase tracking-widest text-white border-b border-white/30 pb-1 hover:border-white transition-colors"
+              data-testid="link-view-all"
+            >
+              View All <ArrowRight size={14} />
+            </Link>
+          </div>
         </div>
       </section>
     </PageTransition>
